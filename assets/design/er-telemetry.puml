@@ -1,0 +1,23 @@
+@startuml
+title Телеметрия одного сценария
+hide circle
+skinparam shadowing false
+entity "Виртуальный датчик" as S {
+  * sensor_id : строка <<PK>>
+  --
+  * frequency_hz : число
+}
+entity "Показание" as R {
+  * sensor_id : строка <<PK, FK>>
+  * ts_ms : целое <<PK>>
+  --
+  * temperature_c : число
+  * vibration_mm_s : число
+}
+S ||--o{ R : публикует
+note bottom of R
+  Одно время измерения для двух величин.
+  ClickHouse: одна строка.
+  VictoriaMetrics: две метрические точки.
+end note
+@enduml
