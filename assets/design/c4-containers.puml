@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Container>
+LAYOUT_TOP_DOWN()
+title Локальный стенд IIoT
+Person(user, "Исследователь", "Запуск сценария и просмотр показаний")
+System_Boundary(stand, "Один узел • Docker Compose") {
+  Container(emu, "Эмулятор", "Python", "Датчики или повтор потока JSON Lines")
+  ContainerQueue(mq, "Брокер", "Mosquitto", "Права на публикацию и подписку")
+  Container(proc, "Обработчик", "Python", "Проверка, фильтр, пакетная запись")
+  Container(web, "Веб-приложение", "FastAPI и Chart.js", "История и обновление графиков")
+  ContainerDb(ch, "ClickHouse", "MergeTree", "Строки показаний, внутренняя сеть")
+  ContainerDb(vm, "VictoriaMetrics", "Single-node", "Метрические ряды, внутренняя сеть")
+}
+Rel(user, emu, "Задаёт сценарий", "CLI")
+Rel(user, web, "Читает графики", "HTTP/SSE на localhost")
+Rel(emu, mq, "Публикует", "MQTT, QoS 1")
+Rel(mq, proc, "Доставляет по подписке", "MQTT")
+Rel(proc, ch, "Пишет пакеты", "HTTP")
+Rel(proc, vm, "Пишет пакеты", "HTTP")
+Rel(web, ch, "Читает строки", "HTTP")
+Rel(web, vm, "Читает ряды", "HTTP")
+@enduml

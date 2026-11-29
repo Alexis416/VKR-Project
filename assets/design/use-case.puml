@@ -1,0 +1,18 @@
+@startuml
+title Возможности исследователя
+left to right direction
+skinparam shadowing false
+actor "Исследователь" as User
+rectangle "Стенд телеметрии" {
+  usecase "Подготовить повторяемый\nсценарий датчиков" as Generate
+  usecase "Просмотреть историю\nи текущие показания" as Monitor
+  usecase "Проверить обработку\nвыбросов и повторов" as Control
+  usecase "Сравнить две СУБД" as Compare
+  usecase "Проверить полноту\nзаписи прогона" as Verify
+}
+User -- Generate
+User -- Monitor
+User -- Control
+User -- Compare
+Compare ..> Verify : <<include>>
+@enduml

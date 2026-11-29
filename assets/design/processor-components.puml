@@ -1,0 +1,25 @@
+@startuml
+title Приём и запись телеметрии
+skinparam componentStyle rectangle
+skinparam shadowing false
+queue "Mosquitto" as MQTT
+package "Обработчик • Python" {
+  component "Подписчик MQTT" as RX
+  component "Проверка полей\nи времени по датчику" as V
+  component "Фильтр Z-score\nдва окна по 30 значений" as F
+  component "Выбор активных\nадаптеров" as Route
+  component "Очередь и адаптер\nClickHouse" as CH
+  component "Очередь и адаптер\nVictoriaMetrics" as VM
+  artifact "Журнал прогона\nпричины и счётчики" as Log
+}
+MQTT --> RX : JSON, QoS 1
+RX --> V : время приёма
+V --> F : новое показание
+V ..> Log : ошибка или повтор
+F ..> Log : выброс
+F --> Route : принято
+Route --> CH
+Route --> VM
+CH ..> Log : исход пакета
+VM ..> Log : исход пакета
+@enduml
